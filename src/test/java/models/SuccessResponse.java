@@ -1,10 +1,10 @@
 package models;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
 public class SuccessResponse {
     private boolean ok;
-
-    public SuccessResponse() {}
-
-    public boolean isOk() { return ok; }
-    public void setOk(boolean ok) { this.ok = ok; }
 }
