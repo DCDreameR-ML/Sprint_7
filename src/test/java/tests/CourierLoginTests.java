@@ -11,6 +11,7 @@ import utils.CourierApi;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.equalTo;
 
 public class CourierLoginTests {
 
@@ -20,9 +21,8 @@ public class CourierLoginTests {
 
     @Before
     public void setUp() {
-
         testCourier = new Courier("login_" + System.currentTimeMillis(), "pass123", "TestName");
-        Response createResponse = courierApi.createCourier(testCourier);
+        courierApi.createCourier(testCourier);
 
         LoginRequest loginRequest = new LoginRequest(testCourier.getLogin(), testCourier.getPassword());
         Response loginResponse = courierApi.loginCourier(loginRequest);
@@ -39,11 +39,50 @@ public class CourierLoginTests {
     @Test
     public void loginCourierSuccessfully() {
         LoginRequest loginRequest = new LoginRequest(testCourier.getLogin(), testCourier.getPassword());
+        Response response = courierApi.loginCourier(loginRequest);
 
-        Response loginResponseRaw = courierApi.loginCourier(loginRequest);
-        LoginResponse loginResponse = loginResponseRaw.as(LoginResponse.class);
+        assertThat(response.statusCode(), equalTo(200));
+        LoginResponse loginResponse = response.as(LoginResponse.class);
+        assertThat(loginResponse.getId(), greaterThan(0));
+    }
 
-        assertThat("ID курьера должен быть >0", loginResponse.getId(), greaterThan(0));
-        System.out.println("Logged in courier id: " + loginResponse.getId());
+    @Test
+    public void loginFailsWithWrongLogin() {
+        LoginRequest loginRequest = new LoginRequest("wrongLogin", testCourier.getPassword());
+        Response response = courierApi.loginCourier(loginRequest);
+
+        assertThat(response.statusCode(), equalTo(404));
+    }
+
+    @Test
+    public void loginFailsWithWrongPassword() {
+        LoginRequest loginRequest = new LoginRequest(testCourier.getLogin(), "wrongPass");
+        Response response = courierApi.loginCourier(loginRequest);
+
+        assertThat(response.statusCode(), equalTo(404));
+    }
+
+    @Test
+    public void loginFailsForNonexistentUser() {
+        LoginRequest loginRequest = new LoginRequest("nonexistent", "123");
+        Response response = courierApi.loginCourier(loginRequest);
+
+        assertThat(response.statusCode(), equalTo(404));
+    }
+
+    @Test
+    public void loginFailsWithoutLogin() {
+        LoginRequest loginRequest = new LoginRequest(null, "pass123");
+        Response response = courierApi.loginCourier(loginRequest);
+
+        assertThat(response.statusCode(), equalTo(400));
+    }
+
+    @Test
+    public void loginFailsWithoutPassword() {
+        LoginRequest loginRequest = new LoginRequest(testCourier.getLogin(), "");
+        Response response = courierApi.loginCourier(loginRequest);
+
+        assertThat(response.statusCode(), equalTo(400));
     }
 }

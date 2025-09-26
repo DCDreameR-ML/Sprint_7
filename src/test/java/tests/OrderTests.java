@@ -13,6 +13,7 @@ import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.equalTo;
 
 @RunWith(Parameterized.class)
 public class OrderTests {
@@ -40,6 +41,8 @@ public class OrderTests {
                 "+7 800 355 35 35", 5, "2025-09-23", "Test comment", color);
 
         Response response = orderApi.createOrder(order);
+        assertThat(response.statusCode(), equalTo(201));
+
         int track = response.path("track");
         assertThat(track, notNullValue());
     }

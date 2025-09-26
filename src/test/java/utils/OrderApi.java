@@ -20,5 +20,11 @@ public class OrderApi {
                 .body(order)
                 .post("/api/v1/orders");
     }
-}
 
+    @Step("Получить список заказов")
+    public Response getOrdersList() {
+        return given()
+                .header("Content-type", "application/json")
+                .get("/api/v1/orders");
+    }
+}
